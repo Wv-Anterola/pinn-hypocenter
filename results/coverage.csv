@@ -1,0 +1,4 @@
+regions,50%,68%,90%,95%
+exact,0.53,0.74,0.92,0.95
+"network, weights fixed",0.08,0.10,0.16,0.22
+"network, retrained",0.52,0.72,0.90,0.96

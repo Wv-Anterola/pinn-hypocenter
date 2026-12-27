@@ -1,0 +1,176 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath,graphicx,booktabs,natbib,microtype,caption}
+\usepackage[colorlinks,allcolors=black,urlcolor=blue]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\hypersetup{pdfauthor={Wilber Sean V. Anterola},pdftitle={How well does a physics-informed network locate a microseismic event?}}
+
+\title{How well does a physics-informed network\\locate a microseismic event?}
+\author{Wilber Sean V. Anterola\\\small Brown University\\\small\texttt{wilber\_sean\_anterola@brown.edu}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Physics-informed neural networks can locate a small earthquake by learning the traveltime field and the source position together. I test how well this works on a two-dimensional section from the Otway basin, where an exact solver gives the best answer the data allow. Over 850 trained networks, the comparison favors the exact solver. With the correct velocity and 21 receivers the network misses the source by 5.5~m at the median and a direct search by 1.9~m. Most of the extra error comes from the random starting weights. An uncertainty computed with the trained weights held fixed is much too small: its 90\% regions contain the source 16\% of the time. Regions built from repeated training contain it 90\% of the time. When the assumed velocity is 5\% too low, the network does better than the search on arrival times, 50 against 73~m. Fitting differences between receivers cuts the error of the search to 22~m, but the network then places the source more than 100~m too deep, and changing the weight on the physics, the size of the network or the length of training does not repair it.
+\end{abstract}
+
+\section{Introduction}
+
+Pumping fluid underground causes small earthquakes, and operators want to know where each one happened. The usual data are the times at which the first wave reaches a line or grid of receivers. If the wave speed of the rock is known, the source can be found by computing traveltimes from every candidate position and keeping the position that fits best \citep{tarantola2005,lomax2000}.
+
+Physics-informed neural networks \citep{raissi2019} offer another route. A network represents the traveltime field, one loss term asks it to match the picks, and a second asks it to satisfy the eikonal equation. The source position can be made a trainable parameter, so that a single run of gradient descent produces the field and the location together. Several groups have developed networks for the eikonal equation \citep{waheed2021,smith2021eikonet,grubas2023} and for earthquake location \citep{smith2021hyposvi,izzatullah2022}.
+
+Papers on this subject often report the error of a few trained networks. That leaves two questions open. How much of the error comes from noise in the picks, which no method can avoid, and how much from the network? And when the method also gives an uncertainty, is it right? Both can be answered in two dimensions, where an exact solution is cheap. I train 850 networks on a section from the Otway basin in Australia and compare each with a direct search on the same picks.
+
+\section{Setup}
+
+\paragraph{Velocity and data.} The section is the Otway model distributed with \citet{izzatullah2022}: 246 by 305 nodes at 8~m spacing, with speeds from 1.65 to 4.34~km/s (Figure~\ref{fig:setting}a). The source is at a distance of 1.0~km and a depth of 0.7~km. There are 21 receivers along the surface. Picks are true arrival times plus Gaussian noise with a standard deviation of 2~ms, and the origin time is known.
+
+\paragraph{Exact solution.} I solve the factored eikonal equation by fast sweeping, a relative of the fast marching method of \citet{sethian1996}, on a grid refined to 4~m. The solver is exact for constant velocity and within 0.5~ms of the closed form when velocity rises linearly with depth. Because the traveltime from A to B equals that from B to A, one table per receiver gives the arrival time from any source. Building the 21 tables takes about two seconds on a laptop processor. After that, locating one event with a coarse and then a fine search takes about 13~ms.
+
+The same solver generates the picks, so with the correct velocity it shows the best result the data allow. That is its purpose here. It is not a fair stand-in for field conditions, which is why Section~\ref{sec:velocity} gives both methods the wrong velocity.
+
+\paragraph{Network.} The network follows the common factored form
+\begin{equation}
+\tau(\mathbf{x}) = \frac{|\mathbf{x}-\mathbf{x}_s|}{v_0}\left[1 + 0.1\,f_\theta(\mathbf{x}-\mathbf{x}_s)\right],
+\end{equation}
+where $\mathbf{x}_s$ is the trainable source, $v_0$ is the mean velocity and $f_\theta$ has five layers of 20 tanh units. The loss is the mean squared misfit at the receivers plus 0.1 times the mean squared residual of $|\nabla\tau|^2 = 1/v^2$ at 2,500 random grid points, drawn afresh at each step, and a small penalty on negative times. I use Adam for 3,000 steps with a cosine schedule, starting from the center of the section. The learning rate is 0.003 for the weights and 0.03 for the source. The architecture and loss are those of the course project this work grew out of. I train up to 100 networks side by side, each with its own noise and starting weights.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{setting.pdf}
+\caption{(a) The Otway section with the receivers (triangles) and the source (star). (b) Traveltime of one trained network minus the exact traveltime. The colors stop at 15~ms; the largest error is 87~ms.}
+\label{fig:setting}
+\end{figure}
+
+\section{Results}
+
+\subsection{Accuracy with the correct velocity}
+
+Over 100 sets of picks, the direct search misses the source by 1.9~m at the median and the network by 5.5~m. The worst cases are 5.3 and 21.8~m. The network is the less accurate of the two in 90 of the 100 cases (Figure~\ref{fig:location}a).
+
+Most of the extra error comes from the starting weights and not from the data. When I keep one set of picks and change only the starting weights, the estimated distance along the line varies with a standard deviation of 7.5~m. When I keep the starting weights and change the picks, it varies by 2.7~m, close to the 1.7~m of the direct search.
+
+A good fit to the picks does not reveal the problem. The trained networks match them with a median misfit of 1.6~ms, slightly better than the noise itself. Away from the receivers the field is less accurate. For the network in Figure~\ref{fig:setting}b the mean absolute error is 1.5~ms at the surface and 6.0~ms over the whole section, and the largest errors lie to either side of the source, where the first arrival is a wave running along a fast layer. Networks are known to struggle where wavefronts meet \citep{grubas2023}, and no receiver there corrects them.
+
+Table~\ref{tab:receivers} shows the effect of fewer receivers. With two, the direct search still finds the source to within 8~m at the median, while the network is off by 71~m. With only the seven receivers closest to the source, the network places it too shallow by 10~m on average, and the direct search has almost no bias.
+
+\begin{table}[t]
+\centering\small
+\caption{Location error in meters with the correct velocity: median, with the 90th percentile in brackets. Each row with fewer than 21 receivers uses 30 sets of picks, and the random subsets differ between sets.}
+\label{tab:receivers}
+\begin{tabular}{lcc}
+\toprule
+Receivers & Network & Direct search\\
+\midrule
+21 & 5.5 (12.1) & 1.9 (3.5)\\
+17, random & 7.0 (11.5) & 2.1 (4.3)\\
+13, random & 9.7 (21.4) & 2.4 (5.0)\\
+8, random & 11.0 (24.8) & 3.5 (5.9)\\
+4, random & 18.5 (64.7) & 5.1 (10.3)\\
+2, random & 70.7 (168.3) & 7.6 (24.4)\\
+\midrule
+Within 0.4 km of the source only & 11.9 (19.1) & 4.5 (10.3)\\
+Beyond 0.4 km only & 7.5 (13.4) & 3.0 (4.5)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Uncertainty}
+
+A tempting way to get an uncertainty from a trained network is to hold the weights fixed, move the source, and see how quickly the fit to the picks gets worse. This is cheap, since it needs no further training. The course project did this and reported 90\% regions that rarely contained the source.
+
+The larger sample confirms it. Regions built this way at a stated 90\% contain the true source in 16 of 100 cases, and even at 99.9\% they contain it in only 38 (Figure~\ref{fig:location}b). The same construction with exact traveltimes gives 92 and 100.
+
+There are two reasons. The first is that the region is centered on the network's estimate, and it knows nothing about the error of that estimate. The second is more specific to the factored form. The input to $f_\theta$ is the position relative to the source, so moving the source with fixed weights carries the learned rock layers along with it. The traveltimes then change in the wrong way. As the source goes deeper, the frozen network predicts that every arrival comes later, by 0.44 to 0.60 seconds per kilometer. The true rate falls from 0.37 above the source to $-0.16$ at the far right, where a deeper source is closer to fast rock and the wave arrives sooner. The frozen network therefore thinks depth is better determined than it is, and gives a depth spread of 0.8~m where the exact value is 1.6~m.
+
+Retraining gives a usable answer. I take the covariance of the 50 locations obtained by changing the starting weights, add the covariance of the 50 obtained by changing the noise, and draw a Gaussian region of that shape around each new estimate. On 50 sets of picks that were not used to build the covariance, the regions at 50, 68, 90 and 95\% contain the source 52, 72, 90 and 96\% of the time. Both parts matter. With the noise covariance alone, the 90\% region contains the source 44\% of the time. The regions are honest but wide: the standard deviations are 8.0~m in distance and 3.2~m in depth, against 1.7 and 1.6~m for the direct search.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{location.pdf}
+\caption{(a) Location errors for the same 100 sets of picks. (b) Share of credible regions that contain the true source, against the probability they claim. The dashed line is perfect calibration. The retrained curve uses the 50 sets of picks that did not contribute to its covariance.}
+\label{fig:location}
+\end{figure}
+
+\subsection{Wrong velocity}
+\label{sec:velocity}
+
+In practice the velocity model is the weak point. Here both methods assume speeds that are uniformly 2 or 5\% too high or too low (Figure~\ref{fig:velocity}).
+
+With arrival times, the two are now much closer, and the network does somewhat better: at 5\% too slow the median errors are 50~m for the network and 73~m for the direct search. The physics term is a penalty and not a constraint, so the network can leave part of the velocity error in the residual, where the direct search has to move the source.
+
+A standard defense is to fit differences between neighboring receivers, which cancel any shift common to all picks. The course handout calls this double-difference location, although the established method of that name differences pairs of events \citep{waldhauser2000}. For the direct search it works as intended. The error at 5\% too slow falls from 73 to 22~m, and at 5\% too fast from 81 to 7~m, at the price of a small loss when the velocity is right (6.4 against 2.3~m).
+
+For the network it fails. The estimates are 67 to 161~m off, and with the correct velocity they lie 118~m too deep on average. My course report blamed the data, arguing that differences discard depth information. The direct search disproves that, because it recovers the depth from the same differences.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{velocity.pdf}
+\caption{Median location error when the assumed velocity is wrong, with the range from the 10th to the 90th percentile shaded. Each point is 20 sets of picks.}
+\label{fig:velocity}
+\end{figure}
+
+\subsection{Changing the training}
+\label{sec:training}
+
+The settings so far are those of the course project. Table~\ref{tab:training} changes them one at a time, on 20 sets of picks each and with the correct velocity.
+
+The weight on the physics term matters most. With a weight of 0.01 the physics is nearly ignored and the source comes out about 50~m too deep. With a weight of 10 the picks are fitted less well and the median error is about twice that of the original setting. This sensitivity is a known difficulty of the method \citep{krishnapriyan2021}. A weight of 1 is about as good as 0.1 at the median and has fewer large errors. A wider network does somewhat worse, and training five times as long changes the median very little. No setting comes close to the direct search.
+
+None of the changes helps with differences between receivers. The median error stays above 115~m in every case, and the estimates are always too deep. The failure is therefore not a matter of too little training or too small a network, at least within the range tried here. I have not found its cause.
+
+\begin{table}[t]
+\centering\small
+\caption{Location error in meters under other training settings: median, with the 90th percentile in brackets. The original setting has a physics weight of 0.1, layers of 20 units and 3,000 steps. Each other row changes one of these.}
+\label{tab:training}
+\begin{tabular}{lcc}
+\toprule
+Setting & Arrival times & Differences\\
+\midrule
+Original & 6.3 (15.2) & 117 (136)\\
+Physics weight 0.01 & 64.0 (77.0) & 124 (143)\\
+Physics weight 1 & 5.8 (8.4) & 126 (136)\\
+Physics weight 10 & 13.9 (17.5) & 257 (307)\\
+Layers of 64 units & 11.0 (16.1) & 123 (137)\\
+15,000 steps & 6.2 (10.7) & 127 (143)\\
+\midrule
+Direct search & 2.3 (3.6) & 6.4 (11.3)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A narrow array}
+
+If only the five receivers at the left end of the line are kept, both methods do poorly even with the right velocity: 94~m for the network and 74~m for the direct search at the median. The network's estimates cluster 81~m to the left of the source, while those of the direct search scatter around the truth. With a constant velocity in place of the layered model, both miss by about 300~m. Here the geometry and the velocity decide the outcome, and the choice of method hardly matters.
+
+\section{Discussion}
+
+For this problem I see little reason to prefer the network. The search is more accurate when the velocity is right, needs no choice of training settings, and gives uncertainties that can be trusted. It is also faster. Once its tables exist, it locates an event in milliseconds, while a network has to be trained again for every event.
+
+The one case in the network's favor is a wrong velocity with plain arrival times. There the network is free to break the eikonal equation a little and the search is not. That is a real advantage, but fitting differences between receivers gives the search a larger one.
+
+The results on uncertainty apply more widely than this example. A network that fits its data well can still be wrong by more than its own sensitivity suggests, because that sensitivity says nothing about how the result would change with other starting weights. The check is simple. Train the network several times and see whether the answers agree to within the stated uncertainty. Here ten runs would nearly always have been enough to show that they do not.
+
+\paragraph{Limits.} This is one source in one two-dimensional section, with Gaussian noise, a known origin time and first arrivals only. The velocity errors are uniform, and real ones vary from place to place. The regions from retraining assume that errors are roughly Gaussian, and they were tested at the source position used to build them; they would need to be rebuilt for each event. The network is small, and I did not search widely over architectures. Networks that take the source and the receiver as separate inputs, such as EikoNet and the location method built on it \citep{smith2021eikonet,smith2021hyposvi}, do not carry the layers along when the source moves, so the second cause of overconfidence does not apply to them. Full Bayesian training \citep{yang2021,psaros2023} and Laplace approximations over the weights \citep{mackay1992,izzatullah2022} also let the weights vary. I did not test either.
+
+\section{Conclusion}
+
+On a two-dimensional section with a known velocity, a physics-informed network finds the source of a small earthquake to within a few meters, but a direct search with exact traveltimes does so about three times more accurately. The network's error comes mostly from its starting weights, and an uncertainty that ignores them is far too small. Retraining gives honest regions at the cost of many more runs. The network copes better with a wrong velocity as long as it is given arrival times, and fails when it is given differences between receivers.
+
+\section*{Data and code}
+
+Code, tests and result tables are in the accompanying repository. The Otway velocity model is available from the repository of \citet{izzatullah2022}. This work began as a final project for APMA 2070 at Brown University. The problem was contributed by Umair bin Waheed of King Fahd University of Petroleum and Minerals.
+
+\section*{Use of AI tools}
+
+I used Claude, an AI model by Anthropic, to help rewrite the code, run the analyses and draft the text. The responsibility for all of it is mine.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
