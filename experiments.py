@@ -104,13 +104,13 @@ def run(name, batch=100):
 
 
 def save_fields(net):
-    """Traveltime error and eikonal residual over the section for the first network."""
+    """Traveltime error over the section for the first network."""
     nz, nx = V.shape
     points = np.stack(np.meshgrid(np.arange(nx), np.arange(nz)), -1).reshape(-1, 2) * SPACING
     grid = torch.tensor(points, dtype=torch.float32, device=net.source.device).expand(len(net.source), -1, -1)
-    tau, tx, tz = (a[0].reshape(nz, nx).cpu().numpy() for a in net.times(grid, slopes=True))
+    times = net.times(grid)[0].reshape(nz, nx).cpu().numpy()
     from eikonal import traveltimes
-    np.savez_compressed("results/field.npz", error=tau - traveltimes(V, *SOURCE)[0], speed=1 / np.hypot(tx, tz))
+    np.savez_compressed("results/field.npz", error=times - traveltimes(V, *SOURCE)[0])
 
 
 if __name__ == "__main__":
