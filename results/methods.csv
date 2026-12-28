@@ -1,0 +1,70 @@
+speed,section,data,method,trainings,median,low,high,p90,max,bias_x,bias_z,deeper
+0,smooth,times,search,1.000,2.161,1.897,2.651,5.042,8.267,0.086,-0.077,0.490
+0,smooth,times,one network each,1.000,16.787,11.134,24.259,72.813,867.175,-22.262,13.106,0.760
+0,smooth,differences,search,1.000,6.781,5.520,8.060,33.885,67.209,0.871,-0.864,0.420
+0,smooth,differences,one network each,1.000,8.846,7.246,11.055,43.937,467.405,4.983,1.236,0.480
+0,smooth,times,"one network for all, both",3.000,2.148,1.929,2.639,5.041,8.543,0.084,-0.062,0.487
+0,smooth,differences,"one network for all, both",3.000,6.726,5.403,8.127,33.541,71.733,0.843,-0.820,0.433
+0,smooth,times,"one network for all, physics",3.000,2.178,1.961,2.504,5.021,8.833,-0.078,0.486,0.583
+0,smooth,differences,"one network for all, physics",3.000,6.706,5.707,8.516,35.199,67.937,0.888,0.643,0.480
+0,smooth,times,"one network for all, times",3.000,2.212,1.924,2.583,5.014,8.663,0.114,-0.026,0.500
+0,smooth,differences,"one network for all, times",3.000,6.610,5.606,8.288,34.723,67.359,0.806,-0.761,0.443
+0,smooth,times,interpolation,3.000,2.136,1.872,2.642,5.055,8.267,0.078,-0.065,0.490
+-5,smooth,times,search,1.000,99.451,87.888,107.721,149.592,172.101,14.537,-62.830,0.140
+-5,smooth,times,"one network for all, both",1.000,99.418,87.767,107.614,149.603,172.016,14.539,-62.830,0.140
+-5,smooth,times,one network each,1.000,77.932,65.363,86.895,141.776,358.481,6.730,-52.469,0.130
+-5,smooth,differences,search,1.000,55.689,52.175,68.004,94.689,187.249,0.638,62.605,1.000
+-5,smooth,differences,"one network for all, both",1.000,55.765,51.829,67.309,91.659,191.738,0.556,62.488,1.000
+-5,smooth,differences,one network each,1.000,59.975,53.769,65.587,107.928,418.942,3.661,65.957,1.000
+5,smooth,times,search,1.000,100.667,87.919,112.093,154.865,220.599,-18.043,58.825,0.870
+5,smooth,times,"one network for all, both",1.000,100.689,87.919,111.981,154.979,221.212,-18.067,58.825,0.870
+5,smooth,times,one network each,1.000,135.157,124.041,148.538,342.943,798.375,-35.547,92.696,0.940
+5,smooth,differences,search,1.000,51.947,47.091,60.687,99.214,170.239,1.393,-59.912,0.000
+5,smooth,differences,"one network for all, both",1.000,52.177,47.703,59.465,99.238,171.497,1.319,-59.932,0.000
+5,smooth,differences,one network each,1.000,53.980,46.315,60.730,116.532,472.846,6.270,-61.846,0.010
+0,faulted,times,search,1.000,2.352,2.147,2.887,6.017,11.456,0.158,-0.433,0.450
+0,faulted,times,one network each,1.000,52.306,43.998,62.308,276.930,875.415,-14.557,31.751,0.700
+0,faulted,differences,search,1.000,9.154,7.636,11.855,48.976,202.186,-0.801,-0.284,0.510
+0,faulted,differences,one network each,1.000,34.137,27.198,48.009,146.817,355.787,8.265,1.306,0.700
+0,faulted,times,"one network for all, both",3.000,2.936,2.619,3.647,6.817,18.260,0.149,-0.063,0.480
+0,faulted,differences,"one network for all, both",3.000,11.812,9.097,14.573,45.947,177.193,0.168,0.173,0.553
+0,faulted,times,"one network for all, physics",3.000,13.477,11.265,16.409,39.978,70.605,9.781,-3.968,0.407
+0,faulted,differences,"one network for all, physics",3.000,21.191,19.279,26.844,93.103,362.051,-5.874,22.727,0.727
+0,faulted,times,"one network for all, times",3.000,4.036,3.624,4.792,8.974,21.144,-0.167,-0.079,0.460
+0,faulted,differences,"one network for all, times",3.000,15.662,12.616,18.620,56.217,257.385,0.540,-0.213,0.543
+0,faulted,times,interpolation,3.000,4.383,3.710,5.025,10.634,26.395,-0.174,-0.252,0.443
+-5,faulted,times,search,1.000,103.206,83.502,121.388,162.609,198.342,12.359,-67.583,0.090
+-5,faulted,times,"one network for all, both",1.000,103.259,85.254,121.079,162.780,187.283,12.183,-67.145,0.080
+-5,faulted,times,one network each,1.000,57.725,55.573,79.670,211.137,582.109,22.874,-36.611,0.180
+-5,faulted,differences,search,1.000,32.683,27.658,39.839,100.855,240.131,-0.767,41.930,0.990
+-5,faulted,differences,"one network for all, both",1.000,41.533,34.095,45.988,101.930,265.662,2.122,45.310,0.950
+-5,faulted,differences,one network each,1.000,72.327,64.947,86.370,144.545,353.777,9.658,61.480,0.900
+5,faulted,times,search,1.000,108.077,92.826,125.970,163.089,244.074,-16.924,65.613,0.880
+5,faulted,times,"one network for all, both",1.000,109.101,93.238,127.210,163.572,246.290,-16.822,66.315,0.890
+5,faulted,times,one network each,1.000,164.042,136.930,184.452,528.351,975.282,-44.392,125.737,0.890
+5,faulted,differences,search,1.000,29.795,22.299,37.069,85.284,277.272,-1.756,-35.320,0.100
+5,faulted,differences,"one network for all, both",1.000,32.612,24.212,37.323,103.987,292.910,-1.197,-40.250,0.090
+5,faulted,differences,one network each,1.000,36.981,28.460,43.842,246.763,400.788,6.611,-49.969,0.240
+0,Otway,times,search,1.000,2.288,1.850,2.771,5.313,8.314,0.436,-0.312,0.440
+0,Otway,times,one network each,1.000,20.231,16.887,22.799,59.290,134.477,0.213,9.078,0.640
+0,Otway,differences,search,1.000,11.782,8.615,15.713,64.213,199.657,0.529,7.912,0.620
+0,Otway,differences,one network each,1.000,44.202,34.483,60.306,217.060,717.677,2.052,70.322,0.870
+0,Otway,times,"one network for all, both",3.000,3.487,3.108,4.144,8.370,18.405,-0.128,-0.457,0.413
+0,Otway,differences,"one network for all, both",3.000,13.017,9.813,15.851,45.211,155.910,2.196,5.065,0.540
+0,Otway,times,"one network for all, physics",3.000,19.759,16.146,24.203,94.200,149.850,4.061,8.378,0.560
+0,Otway,differences,"one network for all, physics",3.000,51.029,42.947,62.377,154.708,315.552,3.736,67.916,0.930
+0,Otway,times,"one network for all, times",3.000,4.154,3.467,4.666,7.980,29.248,-0.147,-0.771,0.377
+0,Otway,differences,"one network for all, times",3.000,12.898,9.974,16.519,47.421,111.692,2.868,4.611,0.580
+0,Otway,times,interpolation,3.000,3.952,3.427,4.535,9.367,37.231,-0.159,-0.482,0.463
+-5,Otway,times,search,1.000,97.880,84.094,109.011,142.953,162.792,7.167,-61.628,0.190
+-5,Otway,times,"one network for all, both",1.000,98.960,88.627,109.137,145.344,162.541,6.003,-62.474,0.180
+-5,Otway,times,one network each,1.000,100.054,87.936,107.087,138.555,155.124,11.345,-56.730,0.130
+-5,Otway,differences,search,1.000,49.828,39.025,57.577,102.452,244.085,2.603,52.526,0.970
+-5,Otway,differences,"one network for all, both",1.000,49.499,42.803,56.824,98.985,195.042,4.451,53.958,1.000
+-5,Otway,differences,one network each,1.000,109.779,89.506,130.424,292.203,848.023,-0.378,139.790,1.000
+5,Otway,times,search,1.000,99.945,85.908,105.960,140.705,197.220,-10.276,57.670,0.820
+5,Otway,times,"one network for all, both",1.000,100.564,85.929,106.614,140.254,196.121,-10.586,58.035,0.820
+5,Otway,times,one network each,1.000,90.529,82.373,104.734,141.342,302.159,-10.599,77.210,1.000
+5,Otway,differences,search,1.000,23.019,18.928,32.935,73.916,160.711,-1.274,-28.494,0.110
+5,Otway,differences,"one network for all, both",1.000,38.434,34.447,46.918,87.060,168.392,2.166,-42.959,0.050
+5,Otway,differences,one network each,1.000,46.904,37.094,66.534,185.195,587.647,3.397,0.442,0.370

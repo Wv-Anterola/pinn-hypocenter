@@ -1,0 +1,49 @@
+section,data,network,median,p90,misfit,physics,lower_loss_as_is
+smooth,times,as is,16.79,72.81,2.606e-06,9.408e-06,0
+smooth,times,started at the source,5.045,15.15,2.56e-06,2.376e-06,0.16
+smooth,times,held at the source,3.312e-05,7.085e-05,2.569e-06,2.47e-06,0.16
+smooth,times,weight 1,2.639,6.285,2.901e-06,3.333e-07,0.3
+smooth,times,weight 0.01,181.3,386.2,2.657e-06,0.0004161,1
+smooth,times,points near the source,11.8,78.19,2.612e-06,9.291e-06,0.66
+smooth,times,four times the steps,3.437,8.335,1.542e-06,1.725e-06,0
+smooth,times,sixteen times the steps,3.551,6.968,2.789e-08,9.972e-07,0
+smooth,differences,as is,8.846,43.94,5.416e-06,1.787e-06,0
+smooth,differences,started at the source,9.115,70.86,5.588e-06,1.805e-06,0.49
+smooth,differences,held at the source,3.312e-05,7.085e-05,5.52e-06,2.099e-06,0.59
+smooth,differences,weight 1,7.773,36.22,7.534e-06,1.285e-07,1
+smooth,differences,weight 0.01,19.91,145.1,5.945e-07,9.356e-06,0.05
+smooth,differences,points near the source,9.231,47.04,4.456e-06,3.514e-06,0.31
+smooth,differences,four times the steps,8.373,39.95,1.365e-07,1.34e-06,0
+smooth,differences,sixteen times the steps,6.361,27.75,7.91e-10,5.01e-07,0
+faulted,times,as is,52.31,276.9,3.833e-06,0.0003476,0
+faulted,times,started at the source,23.02,52.65,2.967e-06,0.0002676,0.14
+faulted,times,held at the source,3.312e-05,7.085e-05,2.969e-06,0.0003054,0.22
+faulted,times,weight 1,20.89,58.09,5.642e-06,0.0001899,0.05
+faulted,times,weight 0.01,227.4,491.3,3.184e-06,0.001387,0.99
+faulted,times,points near the source,40.49,221.9,3.467e-06,0.0003771,0.78
+faulted,times,four times the steps,15.84,151.9,1.226e-06,0.0001183,0
+faulted,times,sixteen times the steps,7.858,27.56,4.594e-07,5.194e-05,0
+faulted,differences,as is,34.14,146.8,5.061e-06,0.0001815,0
+faulted,differences,started at the source,37.79,204.6,5.11e-06,0.0001809,0.52
+faulted,differences,held at the source,3.312e-05,7.085e-05,4.966e-06,0.0001751,0.38
+faulted,differences,weight 1,69.63,260.3,1.224e-05,0.0001879,0.9
+faulted,differences,weight 0.01,40.75,278.2,1.318e-06,0.0002129,0.49
+faulted,differences,points near the source,28.89,136.2,4.61e-06,0.0001887,0.56
+faulted,differences,four times the steps,22.89,108.4,1.997e-06,8.915e-05,0
+faulted,differences,sixteen times the steps,16.77,110.4,1.477e-07,4.694e-05,0
+Otway,times,as is,20.23,59.29,4.734e-06,0.0006166,0
+Otway,times,started at the source,16.69,45.32,3.931e-06,0.000587,0.16
+Otway,times,held at the source,3.312e-05,7.085e-05,4.244e-06,0.0005906,0.22
+Otway,times,weight 1,15.37,43.29,8.403e-06,0.0005296,0.19
+Otway,times,weight 0.01,70.6,217.6,3.445e-06,0.0008409,1
+Otway,times,points near the source,17.01,49.4,4.347e-06,0.0006361,0.81
+Otway,times,four times the steps,12.25,35.76,1.648e-06,0.000486,0
+Otway,times,sixteen times the steps,10.77,24.51,4.464e-07,0.0003522,0
+Otway,differences,as is,44.2,217.1,7.028e-06,0.0005258,0
+Otway,differences,started at the source,58.76,220.5,6.912e-06,0.0005223,0.44
+Otway,differences,held at the source,3.312e-05,7.085e-05,6.912e-06,0.0005214,0.45
+Otway,differences,weight 1,66.29,207.8,1.35e-05,0.0005161,0.92
+Otway,differences,weight 0.01,71.24,294.5,1.772e-06,0.000552,0.32
+Otway,differences,points near the source,48.35,210.6,5.925e-06,0.0005345,0.53
+Otway,differences,four times the steps,45.37,226.9,2.059e-06,0.0004349,0
+Otway,differences,sixteen times the steps,40.8,232.8,1.405e-07,0.0003326,0
