@@ -22,7 +22,7 @@ class Ensemble:
             w = torch.stack([torch.randn(a, b, generator=g) for g in gens]) * gain * (2 / (a + b)) ** 0.5
             self.weights.append(w.to(device).requires_grad_())
             self.biases.append(torch.zeros(members, 1, b, device=device, requires_grad=True))
-        self.source = torch.tensor(start, dtype=torch.float32, device=device).repeat(members, 1).requires_grad_()
+        self.source = torch.as_tensor(start, dtype=torch.float32, device=device).expand(members, 2).clone().requires_grad_()
         self.v_ref = torch.as_tensor(v_ref, dtype=torch.float32, device=device).expand(members).view(-1, 1)
 
     def times(self, points, source=None, slopes=False):
@@ -47,11 +47,13 @@ class Ensemble:
 
 
 def train(velocity, model_of, receivers, observed, keep, double_difference, seeds, start,
-          weight, steps=3000, width=20, collocation=2500, device=DEVICE):
+          weight, steps=3000, width=20, collocation=2500, near=0, source_rate=3e-2, device=DEVICE):
     """Fit one network per row of `observed`.
 
     velocity (models, nz, nx) and model_of (member,) choose each member's velocity model;
-    keep (member, receiver) masks out missing receivers; weight (member,) multiplies the physics loss.
+    keep (member, receiver) masks out missing receivers; weight (member,) multiplies the physics loss;
+    near is the share of collocation points drawn within 0.3 km of the current source;
+    source_rate is the step size for the source, and 0 holds it at `start`.
     """
     velocity = torch.as_tensor(velocity, dtype=torch.float32, device=device)
     model_of = torch.as_tensor(model_of, device=device)
@@ -65,12 +67,17 @@ def train(velocity, model_of, receivers, observed, keep, double_difference, seed
     surface[..., 0] = torch.as_tensor(receivers, dtype=torch.float32, device=device)
 
     net = Ensemble(members, flat.mean(1)[model_of], start, seeds, width, device=device)
-    optimizer = torch.optim.Adam([{"params": net.weights + net.biases, "lr": 3e-3}, {"params": [net.source], "lr": 3e-2}], fused=device == "cuda")
+    optimizer = torch.optim.Adam([{"params": net.weights + net.biases, "lr": 3e-3}, {"params": [net.source], "lr": source_rate}], fused=device == "cuda")
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, steps)
     draw = torch.Generator(device).manual_seed(int(seeds[0]))
     path = torch.empty(steps, members, 2)
     for step in range(steps):
         cell = torch.randint(0, nz * nx, (members, collocation), generator=draw, device=device)
+        if near:
+            n = int(near * collocation)
+            offset = 0.3 * torch.rand(members, n, 2, generator=draw, device=device).mul(2).sub(1)
+            node = ((net.source.detach()[:, None] + offset) / SPACING).round().long()
+            cell[:, :n] = node[..., 1].clamp(0, nz - 1) * nx + node[..., 0].clamp(0, nx - 1)
         points = torch.stack([cell % nx, cell // nx], -1) * SPACING
         tau, tx, tz = net.times(points, slopes=True)
         slowness2 = flat[model_of[:, None], cell] ** -2
