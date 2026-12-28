@@ -3,7 +3,7 @@ import { SPACING } from "./locate.js";
 
 const INK = "#14233f", SOFT = "#51607a", LINE = "#cdd6e6", SEARCH = "#1e51b7", NETWORK = "#d4541a";
 const ROCK = [[246, 233, 203], [226, 194, 140], [189, 142, 87], [134, 90, 56], [82, 51, 38]];
-const SLOWEST = 1.65, FASTEST = 4.34;
+const SLOWEST = 1.7, FASTEST = 4.3;
 export const LAST = 1.15; // seconds that the receivers record
 const FINE = 2, PERIOD = 0.062;
 
@@ -40,7 +40,7 @@ export class Section {
     this.image = this.buffer.getContext("2d").createImageData(this.wide, this.tall);
   }
 
-  /** Values at the published nodes, spread over a finer picture. */
+  /** Values at the nodes of the section, spread over a finer picture. */
   smooth(values) {
     const { nx, nz, wide, tall } = this;
     return Float32Array.from({ length: wide * tall }, (_, k) => {
@@ -58,7 +58,7 @@ export class Section {
   }
 
   /** The section at `time` seconds after the earthquake; `search` goes from 0 to 1 as places are ruled out. */
-  draw({ source, travel, misfit, picks, keep, time, search, best, paths }) {
+  draw({ source, travel, misfit, picks, keep, time, search, best }) {
     this.layout();
     const { rock, image: { data }, wide, tall, width, scale, ground } = this, g = prepare(this.canvas, width, this.height);
     const narrowing = search * Math.log(60), fading = 1 - search;
@@ -81,14 +81,12 @@ export class Section {
     g.drawImage(this.buffer, 0, ground, width, this.kilometers[1] * scale);
 
     this.recordings(g, picks, keep, time);
-    if (paths && search) this.trails(g, paths, search);
     const [x, y] = this.place(source);
-    if (best && search === 1) {
-      const [bx, by] = this.place(best);
-      g.beginPath(); g.arc(bx, by, 9, 0, 2 * Math.PI);
+    if (best && search === 1) [[best[1], 13, NETWORK], [best[0], 9, SEARCH]].forEach(([at, radius, color]) => {
+      g.beginPath(); g.arc(...this.place(at), radius, 0, 2 * Math.PI);
       g.strokeStyle = "#fff"; g.lineWidth = 6; g.stroke();
-      g.strokeStyle = SEARCH; g.lineWidth = 3; g.stroke();
-    }
+      g.strokeStyle = color; g.lineWidth = 3; g.stroke();
+    });
     g.beginPath();
     for (let k = 0; k < 10; k++) {
       const r = k % 2 ? 4 : 10, a = -Math.PI / 2 + k * Math.PI / 5;
@@ -125,22 +123,6 @@ export class Section {
     });
   }
 
-  /** Where each network thought the earthquake was while it trained. */
-  trails(g, paths, search) {
-    const reach = 60 ** search - 1;
-    for (const path of paths) {
-      g.beginPath();
-      for (let k = 0; k <= reach && k < path.length; k++) g.lineTo(...this.place(path[k]));
-      const k = Math.min(Math.floor(reach), path.length - 2), a = Math.min(reach - k, 1);
-      const head = this.place([0, 1].map(n => (1 - a) * path[k][n] + a * path[k + 1][n]));
-      g.lineTo(...head);
-      g.strokeStyle = NETWORK; g.lineWidth = 2.5; g.lineJoin = "round"; g.stroke();
-      g.beginPath(); g.arc(...head, 5, 0, 2 * Math.PI);
-      g.fillStyle = NETWORK; g.fill();
-      g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.stroke();
-    }
-  }
-
   scales(g) {
     const y = this.height - 14, narrow = this.width < 640, wide = narrow ? 80 : 160, bar = 0.5 * this.scale;
     g.fillStyle = INK; g.textAlign = "left";
@@ -159,21 +141,21 @@ export class Section {
 }
 
 /** The answers around the true place, all in meters. */
-export function closeUp(canvas, { search, networks, shown }) {
+export function closeUp(canvas, { search, network, shown }) {
   const size = Math.max(canvas.clientWidth, 100), g = prepare(canvas, size, size), middle = size / 2;
-  const far = [...search, ...networks].map(p => Math.hypot(...p)).sort((a, b) => a - b);
+  const far = [...search, ...network].map(p => Math.hypot(...p)).sort((a, b) => a - b);
   const reach = Math.max((far[Math.floor(0.95 * far.length)] ?? 5) * 1.15, 5);
   const ring = [2, 5, 10, 20, 50, 100, 200, 500, 1000].findLast(r => r <= reach * 0.75) ?? 2;
   const scale = (middle - 8) / reach;
   g.strokeStyle = LINE; g.lineWidth = 1;
   g.fillStyle = SOFT; g.textAlign = "center";
-  for (let r = ring; r * scale < middle - 1; r += ring) {
+  for (let r = ring; r * scale < middle - 8; r += ring) {
     g.beginPath(); g.arc(middle, middle, r * scale, 0, 2 * Math.PI); g.stroke();
     const words = `${r} m`, w = g.measureText(words).width + 8;
     g.fillStyle = "#fff"; g.fillRect(middle - w / 2, middle - r * scale - 8, w, 16);
     g.fillStyle = SOFT; g.fillText(words, middle, middle - r * scale);
   }
-  for (const [points, fill] of [[networks, NETWORK], [search, SEARCH]]) {
+  for (const [points, fill] of [[network, NETWORK], [search, SEARCH]]) {
     for (const [x, z] of points.slice(0, Math.ceil(points.length * shown))) {
       g.beginPath(); g.arc(middle + x * scale, middle + z * scale, 5, 0, 2 * Math.PI);
       g.globalAlpha = 0.8; g.fillStyle = fill; g.fill();

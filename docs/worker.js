@@ -1,15 +1,19 @@
-import { Locator, traveltimes } from "./locate.js";
+import { Locator, network, traveltimes } from "./locate.js";
 
-let locator;
+let exact, learned;
 const work = {
   table: ({ grid, x, z }) => traveltimes(grid, x, z),
-  tables: ({ section, tables }) => { locator = new Locator(section, tables); },
+  tables({ section, tables, steps, receivers }) {
+    exact = new Locator(section, tables);
+    learned = new Locator(section, network(steps, section, receivers));
+  },
   locate({ source, keep, draws, noise, faster, differences }) {
-    const exact = locator.arrivals(...source), picks = draws.map(draw => exact.map((t, r) => t + noise * draw[r]));
+    const times = exact.arrivals(...source), picks = draws.map(draw => times.map((t, r) => t + noise * draw[r]));
+    const answers = locator => picks.map(each => locator.locate(each, keep, faster, differences));
     return {
       picks: picks[0],
-      misfit: locator.misfits(picks[0].map(t => t * faster), keep),
-      answers: picks.map(each => locator.locate(each, keep, faster, differences)),
+      misfit: exact.misfits(picks[0].map(t => t * faster), keep),
+      search: answers(exact), network: answers(learned),
     };
   },
 };

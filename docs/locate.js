@@ -2,12 +2,26 @@
 export const SPACING = 0.008;
 const MARGIN = 0.05;
 
-/** Reads the published section, where every line is one distance and holds the speeds going down. */
-export function readVelocity(text) {
-  const rows = text.trim().split(/\r?\n/).map(line => line.split(",").map(Number));
-  const nx = rows.length, nz = rows[0].length, v = new Float64Array(nx * nz);
-  rows.forEach((row, j) => row.forEach((value, i) => { v[i * nx + j] = value; }));
+/** Dipping layers cut by a fault, one of them slow, with a fast lens below: the "faulted" section of sections.py. */
+export function rock(nx = 305, nz = 246) {
+  const v = new Float64Array(nx * nz), bottoms = [0.18, 0.45, 0.62, 0.95, 1.4], speeds = [1.7, 2.3, 2, 2.8, 3.3, 3.9];
+  for (let i = 0; i < nz; i++) for (let j = 0; j < nx; j++) {
+    const x = j * SPACING, z = i * SPACING, depth = z - (x > 1.45 - 0.45 * z ? 0.16 : 0) - 0.12 * x - 0.03 * Math.sin(5 * x);
+    const lens = ((x - 0.75) / 0.42) ** 2 + ((z - 1.18) / 0.13) ** 2 < 1;
+    v[i * nx + j] = lens ? 4.3 : speeds[bottoms.filter(b => depth >= b).length] + 0.15 * z;
+  }
   return { v, nx, nz };
+}
+
+/** What the network says: traveltimes at every node, from the mean slowness it gave for every fourth node across and fifth down. */
+export function network(steps, { v, nx, nz }, receivers) {
+  const wide = (nx - 1) / 4 + 1, tall = (nz - 1) / 5 + 1, low = 1 / v.reduce((a, b) => Math.max(a, b)), span = 1 / v.reduce((a, b) => Math.min(a, b)) - low;
+  return receivers.map((at, r) => Float64Array.from({ length: nx * nz }, (_, k) => {
+    const x = k % nx, z = Math.floor(k / nx), j = Math.min(x >> 2, wide - 2), i = Math.min(Math.floor(z / 5), tall - 2);
+    const a = x / 4 - j, b = z / 5 - i, n = r * wide * tall + i * wide + j;
+    const q = (1 - b) * ((1 - a) * steps[n] + a * steps[n + 1]) + b * ((1 - a) * steps[n + wide] + a * steps[n + wide + 1]);
+    return (low + span * q / 65535) * Math.hypot(x * SPACING - at, z * SPACING);
+  }));
 }
 
 /** Slowness at the nodes and halfway between them. */
@@ -22,10 +36,10 @@ export function refine({ v, nx, nz }) {
   return { slow, nx: wide, nz: tall, h: SPACING / 2 };
 }
 
-/** The section as it was published: less exact than the refined one, but quick enough to follow a finger. */
+/** The section as it is: less exact than the refined one, but quick enough to follow a finger. */
 export const coarse = ({ v, nx, nz }) => ({ slow: v.map(speed => 1 / speed), nx, nz, h: SPACING });
 
-/** Traveltime from a point to every published node, by fast sweeping on the factored eikonal equation. */
+/** Traveltime from a point to every node of the section, by fast sweeping on the factored eikonal equation. */
 export function traveltimes({ slow, nx, nz, h }, x0, z0 = 0) {
   const n = nx * nz, j0 = Math.min(Math.floor(x0 / h), nx - 2), i0 = Math.min(Math.floor(z0 / h), nz - 2);
   const fx = x0 / h - j0, fz = z0 / h - i0, corner = i0 * nx + j0, near = [corner, corner + 1, corner + nx, corner + nx + 1];

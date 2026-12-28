@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find the earthquake</title>
-<meta name="description" content="Drag an earthquake under real rock, watch its wave reach the surface, and see how closely a direct search and a neural network can find it.">
+<meta name="description" content="Drag an earthquake through layered rock, watch its wave reach the surface, and see how closely a direct search and a neural network can find it.">
 <meta name="author" content="Wilber Sean V. Anterola">
 <meta property="og:title" content="Find the earthquake">
-<meta property="og:description" content="Drag an earthquake under real rock and watch how closely it can be found.">
+<meta property="og:description" content="Drag an earthquake through layered rock and watch how closely it can be found.">
 <meta property="og:image" content="https://wv-anterola.github.io/pinn-hypocenter/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
@@ -16,7 +16,7 @@
 <body>
 <header>
   <h1>Find the earthquake</h1>
-  <p>A small earthquake goes off 700 meters down. All you get is the moment its wave reaches 21 receivers on the ground. Where was it?</p>
+  <p>A small earthquake goes off deep in the rock. All you get is the moment its wave reaches 21 receivers on the ground. Where was it?</p>
 </header>
 
 <main>
@@ -29,7 +29,6 @@
       <canvas id="close" role="img" aria-label="Close-up of the answers around the true position"></canvas>
       <p class="search"><b id="searchError"></b> off with a direct search</p>
       <p class="network" id="network"><b id="networkError"></b> off with a neural network</p>
-      <p id="untrained" hidden>The networks were trained for the first earthquake only. <button id="restore">Go back to it</button></p>
       <p id="status" role="status"></p>
     </div>
   </div>
@@ -45,9 +44,10 @@
   <section class="text">
     <h2>What you’re looking at</h2>
     <p>The wave bends because deeper rock carries it faster. Once every receiver has heard it, the picture darkens wherever an earthquake would not explain the recordings, and what stays bright is where it could have been.</p>
-    <p>The search tries every place and keeps the best one. It runs live here, 30 times with fresh timing errors of 2 ms, and gives the same answers as the Python version. The network learns the wave and the position together, which takes a graphics card, so its dots and orange paths are saved from the paper.</p>
-    <p>The search wins when the rock is known. When the speeds are 5% too slow both miss by tens of meters. Comparing neighboring receivers then cuts the search’s error to about a third, and triples the network’s.</p>
-    <p>The rock is the Otway section from <a href="https://github.com/izzatum/laplace-hypopinn">laplace-hypopinn</a>, loaded from there. <a href="https://github.com/Wv-Anterola/pinn-hypocenter">Code and paper</a> by Wilber Sean V. Anterola, on a problem contributed by Umair bin Waheed.</p>
+    <p>Both methods try every place and keep the one that fits best, 30 times with fresh timing errors of 2 ms. The search works out each travel time from the physics. The network learned them: it trained once, for about a minute, on the physics of travel times and the exact times from 300 places, and now answers for any earthquake you drag it to.</p>
+    <p>Over 100 random earthquakes in this rock the search is off by 2.4 m at the median and the network by 2.9 m. My first version trained a new network for every earthquake and was off by 52 m. The paper compares them in three kinds of rock.</p>
+    <p>If your speeds are 5% wrong, both miss by tens of meters, because they believe the same rock. Comparing neighboring receivers wins most of that back.</p>
+    <p><a href="https://github.com/Wv-Anterola/pinn-hypocenter">Code and paper</a> by Wilber Sean V. Anterola, on a problem contributed by Umair bin Waheed.</p>
   </section>
 </main>
 <script type="module" src="page.js"></script>

@@ -1,13 +1,12 @@
-import { coarse, readVelocity, refine, SPACING } from "./locate.js";
+import { coarse, refine, rock, SPACING } from "./locate.js";
 import { closeUp, LAST, Section } from "./section.js";
 
 const $ = id => document.getElementById(id);
-const ROCK = "https://raw.githubusercontent.com/izzatum/laplace-hypopinn/828b095e84ac9430c5a5c5b9274ae61d43309ac0/otway2.csv";
-const HOME = [1, 0.7], RECEIVERS = 21, TRIES = 30, ERROR = 0.002; // seconds
+const RECEIVERS = 21, TRIES = 30, ERROR = 0.002; // seconds
 const SLOWDOWN = 6, SEARCH = 3.5, HOLD = 4, LENGTH = LAST * SLOWDOWN + SEARCH + HOLD; // seconds of animation
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let source = HOME, keep = Array.from({ length: RECEIVERS }, (_, i) => i), found, picture, travel, networks;
+let source = [1, 0.7], keep = Array.from({ length: RECEIVERS }, (_, i) => i), found, picture, travel;
 let clock = 0, last = 0, playing = !calm, question = 0, ready = false, dragging = false, seen = calm;
 
 /** Workers answer in any order, so every message carries a number. */
@@ -40,12 +39,6 @@ const median = points => {
 };
 const off = m => `${m < 10 ? m.toFixed(1) : Math.round(m)} m`;
 
-/** The trained networks saw one earthquake and all the receivers. */
-function trained() {
-  if (source !== HOME || keep.length < RECEIVERS) return [];
-  return networks.answers[speed() + ($("neighbors").checked ? " neighbors" : "")] ?? [];
-}
-
 let busy = false, again = false;
 async function follow() {
   if (busy) { again = true; return; }
@@ -66,12 +59,9 @@ async function locate() {
     source, keep, draws, noise: ERROR, faster, differences: $("neighbors").checked,
   });
   if (mine !== question) return;
-  found = { ...result, misfit: picture.smooth(result.misfit), search: meters(result.answers), networks: trained() };
+  found = { picks: result.picks, best: [result.search[0], result.network[0]], misfit: picture.smooth(result.misfit), search: meters(result.search), network: meters(result.network) };
   $("searchError").textContent = off(median(found.search));
-  const known = found.networks.length > 0;
-  $("networkError").textContent = known ? off(median(found.networks)) : "";
-  $("network").hidden = !known;
-  $("untrained").hidden = known;
+  $("networkError").textContent = off(median(found.network));
   draw();
 }
 
@@ -80,10 +70,9 @@ function draw() {
   const search = found && !dragging ? Math.min(Math.max((clock - LAST * SLOWDOWN) / SEARCH, 0), 1) : 0;
   const time = Math.min(clock / SLOWDOWN, LAST);
   picture.draw({
-    source, travel, keep, time, search, misfit: found?.misfit, picks: found?.picks, best: found?.answers[0],
-    paths: found?.networks.length && speed() === 0 && !$("neighbors").checked && networks.paths,
+    source, travel, keep, time, search, misfit: found?.misfit, picks: found?.picks, best: found?.best,
   });
-  closeUp($("close"), { search: found?.search ?? [], networks: found?.networks ?? [], shown: seen ? 1 : search });
+  closeUp($("close"), { search: found?.search ?? [], network: found?.network ?? [], shown: seen ? 1 : search });
   if (search === 1) seen = true;
 }
 
@@ -153,27 +142,12 @@ function listen() {
     move(source[0] + step[0], source[1] + step[1]);
   };
   document.querySelectorAll("[name=speed], #neighbors").forEach(input => { input.onchange = locate; });
-  $("restore").onclick = () => {
-    source = HOME; keep = Array.from({ length: RECEIVERS }, (_, i) => i);
-    clock = 0;
-    follow();
-    locate();
-  };
   $("play").onclick = () => play(!playing);
   addEventListener("resize", draw);
 }
 
 play(playing);
-const section = {};
-try {
-  const [rock, saved] = await Promise.all([ROCK, "networks.json"].map(url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r; })));
-  Object.assign(section, readVelocity(await rock.text()));
-  networks = await saved.json();
-} catch {
-  $("status").textContent = "The rock didn’t load. It comes from another project on GitHub, so check your connection and reload the page.";
-  throw new Error("no velocity section");
-}
-networks.paths = networks.paths.map(path => path.map(p => p.map((m, k) => HOME[k] + m / 1000)));
+const section = rock();
 section.quick = coarse(section);
 const wide = (section.nx - 1) * SPACING;
 picture = new Section($("section"), section, Array.from({ length: RECEIVERS }, (_, i) => 0.1 + i * (wide - 0.2) / (RECEIVERS - 1)));
@@ -184,8 +158,11 @@ requestAnimationFrame(frame);
 
 $("status").textContent = "Working out how long a wave takes from every place to every receiver.";
 const grid = refine(section);
-const tables = await Promise.all(picture.receivers.map((x, r) => ask(workers[r % workers.length], "table", { grid, x })));
-await ask(workers[0], "tables", { section: { nx: section.nx, nz: section.nz }, tables });
+const [learned, ...tables] = await Promise.all([
+  fetch("network.bin").then(r => r.arrayBuffer()),
+  ...picture.receivers.map((x, r) => ask(workers[r % workers.length], "table", { grid, x })),
+]);
+await ask(workers[0], "tables", { section: { v: section.v, nx: section.nx, nz: section.nz }, tables, steps: new Uint16Array(learned), receivers: picture.receivers });
 $("status").textContent = "";
 ready = true;
 locate();
